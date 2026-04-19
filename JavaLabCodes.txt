@@ -1,0 +1,1368 @@
+================================================================================
+JAVA LAB PROGRAMS - ALL EXPERIMENTS
+================================================================================
+NOTE: Labs 1-5 are console programs (run directly).
+      Labs 2.1-2.11 are Swing GUI programs (a window will open).
+      Labs 3.1-3.5 require MySQL running on localhost:3307 with database
+      'student_db' and table 'students (id INT, name VARCHAR, age INT)'.
+      Lab 4.1 (TCP): Run server.java first, then client.java.
+      Lab 4.2 (UDP): Run dsServer.java first, then dsClient.java.
+      Lab 4.3 (Email): Requires javax.mail jar; update credentials before run.
+
+HOW TO COMPILE & RUN (console programs):
+  javac FileName.java
+  java ClassName
+
+================================================================================
+UNIT 1 - EXPERIMENT 1
+Class, Object, Method Overloading, Inheritance, and Method Overriding
+File: lab1.java
+================================================================================
+
+import java.lang.*;
+
+// lab1 is the parent class
+public class lab1 {
+    public int a;
+    public int b;
+    public float c;
+
+    public static void main(String[] args) {
+        Sum(5, 6);
+        Sum(6, 7.8f);
+        lab1 obj = new overloadingExample();
+        obj.print(); // Method Overriding: child method is called at runtime
+    }
+
+    public static void Sum(int a, int b) {
+        System.out.println("Sum of a + b is : " + (a + b));
+    }
+
+    public static void Sum(int a, float c) {
+        System.out.println("Sum of a + b is : " + (a + c));
+    }
+
+    public void print() {
+        System.out.println("Printed from parent class");
+    }
+}
+
+// Child class inheriting from parent class
+class overloadingExample extends lab1 {
+    @Override
+    public void print() {
+        System.out.println("Overridden and printed from child class");
+    }
+
+    public static void main(String[] args) {
+        overloadingExample overload = new overloadingExample();
+        overload.print();
+    }
+}
+
+/*
+EXPECTED OUTPUT (running: java lab1):
+Sum of a + b is : 11
+Sum of a + b is : 13.8
+Overridden and printed from child class
+*/
+
+
+================================================================================
+UNIT 1 - EXPERIMENT 2
+Array Operations and Iteration using For-Each Loop
+File: Lab1Exp2.java
+================================================================================
+
+public class Lab1Exp2 {
+    public static void main(String[] args) {
+        int marks[] = {80, 55, 71, 67, 50};
+        int total = 0;
+        // for each loop to iterate over the array of marks
+        for (int i : marks) {
+            total += i;
+        }
+        // calculating the average
+        int average = total / marks.length;
+        System.out.println("The total of the marks is :" + total);
+        System.out.println("The average of the marks is :" + average);
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+The total of the marks is :323
+The average of the marks is :64
+*/
+
+
+================================================================================
+UNIT 1 - EXPERIMENT 3
+Exception Handling and User-Defined Exceptions
+File: TestCustomException.java
+================================================================================
+
+class InvalidAgeException extends Exception {
+    InvalidAgeException(String s) {
+        super(s);
+    }
+}
+
+public class TestCustomException {
+    static void validate(int age) throws InvalidAgeException {
+        if (age < 18) throw new InvalidAgeException("not valid");
+        else System.out.println("you can vote");
+    }
+
+    public static void main(String[] args) {
+        try {
+            validate(15);
+        } catch (Exception m) {
+            System.out.println("Excepton occured:" + m);
+        } finally {
+            System.out.println("Rst of the code..");
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Excepton occured:InvalidAgeException: not valid
+Rst of the code..
+*/
+
+
+================================================================================
+UNIT 1 - EXPERIMENT 4
+Multithreading in Java using Runnable Interface
+File: TestThread.java
+================================================================================
+
+class Multithreading implements Runnable {
+    String tname;
+
+    Multithreading(String n) {
+        tname = n;
+        System.out.println("Creating: " + tname);
+    }
+
+    public void run() {
+        System.out.println("Running: " + tname);
+        try {
+            for (int i = 4; i > 0; i--) {
+                System.out.println("Thread : " + tname + " Printing:" + i);
+                Thread.sleep(50);
+            }
+        } catch (InterruptedException e) {
+            System.out.println("Thread: " + tname + " interrupted.");
+        }
+        System.out.println("Thread:" + tname + " exiting");
+    }
+}
+
+public class TestThread {
+    public static void main(String[] args) {
+        Multithreading instance1 = new Multithreading("One");
+        Thread thread1 = new Thread(instance1);
+        thread1.start();
+
+        Multithreading instance2 = new Multithreading("two");
+        Thread thread2 = new Thread(instance2);
+        thread2.start();
+    }
+}
+
+/*
+EXPECTED OUTPUT (order of interleaving may vary):
+Creating: One
+Creating: two
+Running: One
+Running: two
+Thread : One Printing:4
+Thread : two Printing:4
+...
+Thread:One exiting
+Thread:two exiting
+*/
+
+
+================================================================================
+UNIT 1 - EXPERIMENT 5
+File Input/Output (I/O) Operations
+File: fileReadWrite.java
+================================================================================
+
+import java.io.*;
+
+public class fileReadWrite {
+    public static void main(String[] args) {
+        try {
+            FileWriter fw = new FileWriter("text.txt");
+            fw.write("Writing to text.txt file and reading data from it.");
+            fw.close();
+
+            FileReader fr = new FileReader("text.txt");
+            int ch;
+            while ((ch = fr.read()) != -1) {
+                System.out.print((char) ch);
+            }
+            fr.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Writing to text.txt file and reading data from it.
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 1
+Demonstration of the Applet Life Cycle (using JFrame)
+File: Lab1Exp1GUI.java
+Run: javac Lab1Exp1GUI.java && java Lab1Exp1GUI
+================================================================================
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Lab1Exp1GUI extends JFrame {
+    private JTextArea area;
+
+    public Lab1Exp1GUI() {
+        setTitle("Applet Lifecycle Simulation");
+        setSize(400, 300);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        area = new JTextArea();
+        area.setEditable(false);
+        add(new JScrollPane(area), BorderLayout.CENTER);
+
+        // Simulate init()
+        init();
+
+        // Window listeners to simulate lifecycle
+        addWindowListener(new WindowAdapter() {
+            public void windowOpened(WindowEvent e)      { start(); }
+            public void windowClosing(WindowEvent e)     { stop(); destroy(); }
+            public void windowIconified(WindowEvent e)   { stop(); }
+            public void windowDeiconified(WindowEvent e) { start(); }
+        });
+    }
+
+    public void init()    { area.append("init() called\n"); }
+    public void start()   { area.append("start() called\n"); }
+    public void stop()    { area.append("stop() called\n"); }
+    public void destroy() { area.append("destroy() called\n"); }
+
+    public static void main(String[] args) {
+        Lab1Exp1GUI app = new Lab1Exp1GUI();
+        app.setVisible(true);
+    }
+}
+
+/*
+EXPECTED OUTPUT (in the window text area):
+init() called
+start() called
+  [minimise window -> stop() called]
+  [restore window  -> start() called]
+  [close window    -> stop() called, destroy() called]
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 2
+Interactive User Greeting System Using GridLayout and ActionListeners
+File: Lab2Exp2.java
+================================================================================
+
+import javax.swing.*;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+
+public class Lab2Exp2 {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("User Form");
+        frame.setLayout(new GridLayout(0, 1));
+
+        JPanel row1 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JLabel label = new JLabel("Enter Your Name:");
+        JTextField textField = new JTextField();
+        textField.setColumns(25);
+        row1.add(label);
+        row1.add(textField);
+
+        JPanel row2 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JButton button = new JButton("Click Me");
+        row2.add(button);
+
+        JPanel row3 = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        JLabel label2 = new JLabel("Your name is .....");
+        row3.add(label2);
+
+        frame.add(row1);
+        frame.add(row2);
+        frame.add(row3);
+
+        button.addActionListener(e -> {
+            label2.setText("Your name is " + textField.getText());
+        });
+
+        frame.setSize(350, 200);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+A window opens. Type a name and click "Click Me".
+The label at the bottom updates to show: "Your name is <typed name>"
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 3
+Comparative Analysis of Layout Managers (BorderLayout, FlowLayout, GridLayout)
+File: Lab2Exp3.java
+================================================================================
+
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JTextArea;
+import java.awt.BorderLayout;
+import java.awt.FlowLayout;
+import java.awt.GridLayout;
+
+public class Lab2Exp3 {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("User Interface");
+        frame.setSize(500, 400);
+        frame.setLayout(new BorderLayout(10, 10));
+
+        // FlowLayout for top panel
+        JPanel top = new JPanel(new FlowLayout(FlowLayout.LEADING));
+        JLabel text1 = new JLabel("We are learning Different Layouts");
+        top.add(text1);
+
+        // GridLayout for central panel
+        JPanel center = new JPanel(new GridLayout(3, 2, 20, 10));
+        JLabel name = new JLabel("First Name:");
+        JTextArea textArea = new JTextArea();
+        JLabel email = new JLabel("Email");
+        JTextArea textArea2 = new JTextArea();
+        JLabel address = new JLabel("Address");
+        JTextArea textArea3 = new JTextArea();
+        center.add(name);
+        center.add(textArea);
+        center.add(email);
+        center.add(textArea2);
+        center.add(address);
+        center.add(textArea3);
+
+        // Trailing FlowLayout for bottom panel
+        JPanel bottom = new JPanel(new FlowLayout(FlowLayout.TRAILING));
+        JButton button = new JButton("Click me");
+        bottom.add(button);
+
+        frame.add(top, BorderLayout.NORTH);
+        frame.add(center, BorderLayout.CENTER);
+        frame.add(bottom, BorderLayout.SOUTH);
+
+        button.addActionListener(e -> {
+            JOptionPane.showMessageDialog(button,
+                "Name: "    + textArea.getText() +
+                " Email: "  + textArea2.getText() +
+                " Address: " + textArea3.getText());
+        });
+
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+A form window opens with Name/Email/Address fields.
+Clicking "Click me" shows a dialog with the entered values.
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 4
+Arithmetic Operations via Mouse Event Handling (MouseAdapter)
+File: Lab2Exp4.java
+================================================================================
+
+import java.awt.FlowLayout;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JTextField;
+
+public class Lab2Exp4 {
+    public Lab2Exp4() {
+        JFrame frame = new JFrame();
+        frame.setSize(400, 400);
+        frame.setTitle("Swing Application");
+        frame.setLayout(new FlowLayout());
+
+        JLabel label1 = new JLabel("Enter first number");
+        JTextField numA = new JTextField();
+        numA.setColumns(20);
+        JLabel label2 = new JLabel("Enter second number");
+        JTextField numB = new JTextField();
+        numB.setColumns(20);
+        JLabel check = new JLabel("Press and Release");
+
+        frame.add(label1);
+        frame.add(numA);
+        frame.add(label2);
+        frame.add(numB);
+        frame.add(check);
+        frame.setVisible(true);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        frame.addMouseListener(new MouseAdapter() {
+            @Override
+            public void mousePressed(MouseEvent e) {
+                try {
+                    int a = Integer.parseInt(numA.getText());
+                    int b = Integer.parseInt(numB.getText());
+                    check.setText("Sum: " + (a + b));
+                } catch (NumberFormatException ex) {
+                    check.setText("Enter valid numbers");
+                }
+            }
+
+            @Override
+            public void mouseReleased(MouseEvent e) {
+                try {
+                    int a = Integer.parseInt(numA.getText());
+                    int b = Integer.parseInt(numB.getText());
+                    check.setText("Difference: " + (a - b));
+                } catch (NumberFormatException ex) {
+                    check.setText("Enter valid numbers");
+                }
+            }
+        });
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp4();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Enter two numbers. Click (press) on the window frame -> shows Sum.
+Release click -> shows Difference.
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 5
+Key Event Monitoring in Text Input Components
+File: Lab2Exp5.java
+================================================================================
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.FlowLayout;
+import java.awt.event.*;
+
+public class Lab2Exp5 {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Key Event Demo");
+        frame.setSize(400, 250);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout());
+
+        JLabel pressLabel   = new JLabel("Key Pressed: ");
+        JLabel releaseLabel = new JLabel("Key Released: ");
+        JLabel typedLabel   = new JLabel("Key Typed: ");
+        JTextField textField = new JTextField(20);
+
+        frame.add(new JLabel("Enter Text:"));
+        frame.add(textField);
+        frame.add(pressLabel);
+        frame.add(releaseLabel);
+        frame.add(typedLabel);
+
+        textField.addKeyListener(new KeyAdapter() {
+            @Override
+            public void keyPressed(KeyEvent e) {
+                pressLabel.setText("Key Pressed: " + e.getKeyChar());
+            }
+
+            @Override
+            public void keyReleased(KeyEvent e) {
+                releaseLabel.setText("Key Released: " + e.getKeyChar());
+            }
+
+            @Override
+            public void keyTyped(KeyEvent e) {
+                typedLabel.setText("Key Typed: " + e.getKeyChar());
+            }
+        });
+
+        frame.setVisible(true);
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+As you type in the text field, three labels update in real time
+showing the pressed, released, and typed key character.
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 6
+Focus-Based UI Dynamics and Visual Cues
+File: Lab2Exp6.java
+================================================================================
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.FlowLayout;
+import java.awt.event.*;
+
+public class Lab2Exp6 {
+    public static void main(String[] args) {
+        JFrame frame = new JFrame("Focus Event Demo");
+        frame.setSize(300, 300);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setLayout(new FlowLayout());
+
+        JTextField nameField  = new JTextField(20);
+        JTextField emailField = new JTextField(20);
+
+        frame.add(new JLabel("Name"));
+        frame.add(nameField);
+        frame.add(new JLabel("Email"));
+        frame.add(emailField);
+
+        FocusAdapter listener = new FocusAdapter() {
+            @Override
+            public void focusGained(FocusEvent e) {
+                JTextField field = (JTextField) e.getSource();
+                field.setBackground(Color.CYAN);
+            }
+
+            @Override
+            public void focusLost(FocusEvent e) {
+                JTextField field = (JTextField) e.getSource();
+                field.setBackground(Color.WHITE);
+            }
+        };
+
+        nameField.addFocusListener(listener);
+        emailField.addFocusListener(listener);
+
+        frame.setVisible(true);
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Active (focused) text field turns CYAN.
+Unfocused field returns to WHITE.
+(Original lab used BLACK for focused; CYAN used here so text is visible.)
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 7
+Implementation of Hierarchical Menus using ActionCommands
+File: Lab2Exp7.java
+================================================================================
+
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import javax.swing.JFrame;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+
+public class Lab2Exp7 implements ActionListener {
+    JFrame frame;
+
+    public Lab2Exp7() {
+        frame = new JFrame("Lab2Exp7");
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setSize(400, 300);
+
+        JMenuBar mbar = new JMenuBar();
+        JMenu fileMenu = new JMenu("File");
+
+        JMenuItem newItem  = new JMenuItem("New");
+        JMenuItem openItem = new JMenuItem("Open");
+        JMenuItem exitItem = new JMenuItem("Exit");
+
+        newItem.setActionCommand("NEW");
+        openItem.setActionCommand("OPEN");
+        exitItem.setActionCommand("EXIT");
+
+        newItem.addActionListener(this);
+        openItem.addActionListener(this);
+        exitItem.addActionListener(this);
+
+        fileMenu.add(newItem);
+        fileMenu.add(openItem);
+        fileMenu.addSeparator();
+        fileMenu.add(exitItem);
+
+        mbar.add(fileMenu);
+        frame.setJMenuBar(mbar);
+        frame.setVisible(true);
+    }
+
+    @Override
+    public void actionPerformed(ActionEvent e) {
+        String command = e.getActionCommand();
+        if (command.equals("OPEN")) {
+            JOptionPane.showMessageDialog(frame, "Open selected");
+        } else if (command.equals("NEW")) {
+            JOptionPane.showMessageDialog(frame, "New Selected");
+        } else if (command.equals("EXIT")) {
+            System.exit(0);
+        }
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp7();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+A window with a File menu (New, Open, Exit).
+Clicking New  -> dialog: "New Selected"
+Clicking Open -> dialog: "Open selected"
+Clicking Exit -> program closes
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 8
+Multi-State Selection Management with Checkboxes and Radio Buttons
+File: Lab2Exp8.java
+================================================================================
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.event.*;
+
+public class Lab2Exp8 {
+    JCheckBox Cricket, Reading, Drawing, Learning;
+    JRadioButton Male, Female;
+    JLabel Hobbies, Gender;
+    JFrame frame;
+    JLabel gSelect, hSelect;
+
+    Lab2Exp8() {
+        Cricket  = new JCheckBox("Cricket");
+        Reading  = new JCheckBox("Reading");
+        Drawing  = new JCheckBox("Drawing");
+        Learning = new JCheckBox("Learning");
+
+        gSelect  = new JLabel("Selected Gender: ");
+        hSelect  = new JLabel("Selected Hobby: ");
+        Hobbies  = new JLabel("Choose your hobbies");
+        Gender   = new JLabel("Gender:");
+
+        Male   = new JRadioButton("Male");
+        Female = new JRadioButton("Female");
+
+        ButtonGroup genderGroup = new ButtonGroup();
+        genderGroup.add(Male);
+        genderGroup.add(Female);
+
+        frame = new JFrame("Hobbies and Gender");
+        frame.setSize(400, 300);
+        frame.setLayout(new GridLayout(4, 1));
+
+        JPanel hobbyPanel = new JPanel();
+        hobbyPanel.add(Hobbies);
+        hobbyPanel.add(Cricket);
+        hobbyPanel.add(Reading);
+        hobbyPanel.add(Drawing);
+        hobbyPanel.add(Learning);
+
+        JPanel genderPanel = new JPanel();
+        genderPanel.add(Gender);
+        genderPanel.add(Male);
+        genderPanel.add(Female);
+
+        JPanel resultPanel = new JPanel(new GridLayout(2, 1));
+        resultPanel.add(hSelect);
+        resultPanel.add(gSelect);
+
+        frame.add(hobbyPanel);
+        frame.add(genderPanel);
+        frame.add(resultPanel);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        frame.setVisible(true);
+
+        ItemListener listener = new ItemListener() {
+            public void itemStateChanged(ItemEvent e) {
+                String hobbySelected  = "Selected Hobby: ";
+                String genderSelected = "Selected Gender: ";
+                if (Cricket.isSelected())  hobbySelected  += "Cricket ";
+                if (Reading.isSelected())  hobbySelected  += "Reading ";
+                if (Drawing.isSelected())  hobbySelected  += "Drawing ";
+                if (Learning.isSelected()) hobbySelected  += "Learning ";
+                if (Male.isSelected())     genderSelected += "Male";
+                if (Female.isSelected())   genderSelected += "Female";
+                hSelect.setText(hobbySelected);
+                gSelect.setText(genderSelected);
+            }
+        };
+
+        Cricket.addItemListener(listener);
+        Reading.addItemListener(listener);
+        Drawing.addItemListener(listener);
+        Learning.addItemListener(listener);
+        Male.addItemListener(listener);
+        Female.addItemListener(listener);
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp8();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Check hobbies and select a gender.
+Labels at the bottom update dynamically, e.g.:
+"Selected Hobby: Cricket Reading"
+"Selected Gender: Male"
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 9
+Standard Dialogs: JOptionPane, JFileChooser, JColorChooser
+File: Lab2Exp9.java
+================================================================================
+
+import javax.swing.*;
+import java.awt.*;
+import java.awt.FlowLayout;
+import java.awt.event.*;
+import java.io.File;
+
+public class Lab2Exp9 {
+    Lab2Exp9() {
+        JFrame frame = new JFrame("Message Box, File Chooser, and Color Picker");
+        frame.setSize(600, 600);
+        frame.setLayout(new FlowLayout());
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        JButton messageDialog = new JButton("Message Dialog");
+        JButton openfile      = new JButton("Open File");
+        JButton background    = new JButton("Pick Background Color");
+
+        frame.add(background);
+        frame.add(messageDialog);
+        frame.add(openfile);
+
+        messageDialog.addActionListener((ActionEvent e) -> {
+            JOptionPane.showMessageDialog(frame, "This is a message dialog!");
+        });
+
+        openfile.addActionListener((ActionEvent e) -> {
+            JFileChooser chooser = new JFileChooser();
+            int result = chooser.showOpenDialog(frame);
+            if (result == JFileChooser.APPROVE_OPTION) {
+                File selectedFile = chooser.getSelectedFile();
+                JOptionPane.showMessageDialog(frame,
+                    "File Selected: " + selectedFile.getAbsolutePath(),
+                    "File Opened", JOptionPane.INFORMATION_MESSAGE);
+            }
+        });
+
+        background.addActionListener((ActionEvent e) -> {
+            Color chosenColor = JColorChooser.showDialog(frame, "Choose Color", Color.WHITE);
+            if (chosenColor != null) {
+                frame.getContentPane().setBackground(chosenColor);
+            }
+        });
+
+        frame.setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp9();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Three buttons open:
+- Message Dialog  -> shows "This is a message dialog!"
+- Open File       -> opens file chooser; shows selected file path
+- Pick Background -> opens color chooser; changes window background color
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 10
+Dynamic Font Manipulation using JSlider and JComboBox
+File: Lab2Exp10.java
+================================================================================
+
+import javax.swing.JComboBox;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JSlider;
+import javax.swing.event.ChangeEvent;
+import java.awt.FlowLayout;
+import java.awt.Font;
+import java.awt.event.ActionEvent;
+
+public class Lab2Exp10 {
+    Lab2Exp10() {
+        JFrame frame  = new JFrame("Font Type and Size Handling");
+        JSlider slider = new JSlider(8, 72, 14);   // min=8, max=72, initial=14
+        JLabel label   = new JLabel("Testing the font size and family");
+        JComboBox<String> combobox = new JComboBox<>();
+        combobox.addItem("Arial");
+        combobox.addItem("Times New Roman");
+        combobox.addItem("Courier New");
+
+        frame.setSize(400, 400);
+        frame.setLayout(new FlowLayout());
+        frame.add(combobox);
+        frame.add(slider);
+        frame.add(label);
+        frame.setVisible(true);
+        frame.setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+
+        // Slider changes font size
+        slider.addChangeListener((ChangeEvent e) -> {
+            String fontName = (String) combobox.getSelectedItem();
+            int size = slider.getValue();
+            label.setFont(new Font(fontName, Font.PLAIN, size));
+        });
+
+        // ComboBox changes font family
+        combobox.addActionListener((ActionEvent e) -> {
+            String fontName = (String) combobox.getSelectedItem();
+            int size = slider.getValue();
+            label.setFont(new Font(fontName, Font.PLAIN, size));
+        });
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp10();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Moving the slider changes the font size of the label in real time.
+Selecting a font from the combo box changes the font family.
+*/
+
+
+================================================================================
+UNIT 2 - EXPERIMENT 11
+Complex Data Representation: JTable, JTree, JList, JProgressBar
+File: Lab2Exp11.java
+================================================================================
+
+import javax.swing.*;
+import javax.swing.border.*;
+import javax.swing.tree.*;
+import java.awt.FlowLayout;
+import java.awt.*;
+
+public class Lab2Exp11 extends JFrame {
+    JList<String> list;
+    JTree tree;
+    JTable table;
+    JProgressBar pb;
+    JScrollPane sp;
+
+    Lab2Exp11() {
+        setSize(500, 350);
+        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        setTitle("Advanced Swing Components");
+        setLayout(new FlowLayout(FlowLayout.CENTER, 20, 10));
+
+        // JList
+        String[] items = {"Apple", "Banana", "Mango", "Orange", "Papaya"};
+        list = new JList<>(items);
+        list.setBorder(BorderFactory.createLineBorder(Color.blue));
+        add(list);
+
+        // JTree
+        DefaultMutableTreeNode root = new DefaultMutableTreeNode("Root");
+        DefaultMutableTreeNode vegetableNode = new DefaultMutableTreeNode("Vegetables");
+        DefaultMutableTreeNode fruitNode     = new DefaultMutableTreeNode("Fruits");
+        root.add(vegetableNode);
+        root.add(fruitNode);
+        tree = new JTree(root);
+        add(tree);
+
+        // JTable
+        String[] cn = {"Title", "Artist", "Album"};
+        String[][] data = {{"a1", "Aani", "x1"}, {"a2", "Suren", "x2"}};
+        table = new JTable(data, cn);
+        sp = new JScrollPane(table);
+        add(sp);
+
+        // JProgressBar
+        pb = new JProgressBar();
+        pb.setValue(30);
+        add(pb);
+
+        setVisible(true);
+    }
+
+    public static void main(String[] args) {
+        new Lab2Exp11();
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+A window showing:
+- A JList with fruit names
+- A JTree with Root -> Vegetables, Fruits
+- A JTable with Title/Artist/Album columns
+- A JProgressBar at 30%
+*/
+
+
+================================================================================
+UNIT 3 - EXPERIMENT 1
+Database Connection Test using JDBC
+File: Lab3Exp1.java
+REQUIREMENT: MySQL on localhost:3307, database: student_db
+================================================================================
+
+import java.sql.*;
+
+public class Lab3Exp1 {
+    public static void main(String[] args) {
+        String url      = "jdbc:mysql://localhost:3307/student_db";
+        String user     = "root";
+        String password = "root";
+        try {
+            Connection con = DriverManager.getConnection(url, user, password);
+            System.out.println("Connection Successful");
+            con.close();
+        } catch (Exception e) {
+            System.out.println("Connection Failed!");
+            e.printStackTrace();
+        }
+    }
+}
+
+/*
+SETUP SQL:
+  CREATE DATABASE student_db;
+  USE student_db;
+  CREATE TABLE students (id INT PRIMARY KEY, name VARCHAR(50), age INT);
+
+EXPECTED OUTPUT (on success):
+Connection Successful
+*/
+
+
+================================================================================
+UNIT 3 - EXPERIMENT 2
+Insert Multiple Records using Statement
+File: Lab3Exp2.java
+REQUIREMENT: MySQL on localhost:3307, database: student_db, table: students
+================================================================================
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+public class Lab3Exp2 {
+    public static void main(String[] args) {
+        String url      = "jdbc:mysql://localhost:3307/student_db";
+        String user     = "root";
+        String password = "root";
+        try {
+            Connection conn = DriverManager.getConnection(url, user, password);
+            Statement stmt  = conn.createStatement();
+            String query = "INSERT INTO students VALUES" +
+                           "(8, 'DIBESH', 20)," +
+                           "(6, 'Sabin', 21),"  +
+                           "(7, 'Sabeen', 22)";
+            int rows = stmt.executeUpdate(query);
+            System.out.println(rows + " rows inserted successfully");
+            conn.close();
+        } catch (SQLException e) {
+            System.out.println(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+3 rows inserted successfully
+*/
+
+
+================================================================================
+UNIT 3 - EXPERIMENT 3
+Insert Single Record using PreparedStatement
+File: Lab3Exp3.java
+REQUIREMENT: MySQL on localhost:3307, database: student_db, table: students
+================================================================================
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+
+public class Lab3Exp3 {
+    public static void main(String[] args) {
+        String url      = "jdbc:mysql://localhost:3307/student_db";
+        String user     = "root";
+        String password = "root";
+        try {
+            Connection conn = DriverManager.getConnection(url, user, password);
+            String query    = "INSERT INTO students (id, name, age) VALUES (?, ?, ?)";
+            PreparedStatement statement = conn.prepareStatement(query);
+            statement.setInt(1, 11);
+            statement.setString(2, "Ram");
+            statement.setInt(3, 25);
+            statement.executeUpdate();
+            System.out.println("Record inserted successfully");
+            conn.close();
+        } catch (Exception e) {
+            System.out.print(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+Record inserted successfully
+*/
+
+
+================================================================================
+UNIT 3 - EXPERIMENT 4
+Retrieve All Records using ResultSet
+File: Lab3Exp4.java
+REQUIREMENT: MySQL on localhost:3307, database: student_db, table: students
+================================================================================
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class Lab3Exp4 {
+    public static void main(String[] args) {
+        String url      = "jdbc:mysql://localhost:3307/student_db";
+        String user     = "root";
+        String password = "root";
+        try {
+            Connection conn     = DriverManager.getConnection(url, user, password);
+            Statement statement = conn.createStatement();
+            String query        = "SELECT * FROM students";
+            ResultSet rs        = statement.executeQuery(query);
+            System.out.println("ID\tName\tAge");
+            while (rs.next()) {
+                int id      = rs.getInt("id");
+                String name = rs.getString("name");
+                int age     = rs.getInt("age");
+                System.out.println(id + "\t" + name + "\t" + age);
+            }
+            conn.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT (depends on inserted records):
+ID    Name    Age
+6     Sabin   21
+7     Sabeen  22
+8     DIBESH  20
+11    Ram     25
+*/
+
+
+================================================================================
+UNIT 3 - EXPERIMENT 5
+Scrollable ResultSet Navigation
+File: Lab3Exp5.java
+REQUIREMENT: MySQL on localhost:3307, database: student_db, table: students
+================================================================================
+
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.Statement;
+
+public class Lab3Exp5 {
+    public static void main(String[] args) {
+        String url      = "jdbc:mysql://localhost:3307/student_db";
+        String user     = "root";
+        String password = "root";
+        try {
+            Connection conn     = DriverManager.getConnection(url, user, password);
+            Statement statement = conn.createStatement(
+                ResultSet.TYPE_SCROLL_SENSITIVE, ResultSet.CONCUR_READ_ONLY);
+            String query = "SELECT * FROM students";
+            ResultSet rs = statement.executeQuery(query);
+
+            if (rs.absolute(2)) {
+                System.out.println("Second Record:");
+                System.out.println(rs.getInt("id") + " " +
+                    rs.getString("name") + " " + rs.getInt("age"));
+            }
+            if (rs.last()) {
+                System.out.println("\nLast Record:");
+                System.out.println(rs.getInt("id") + " " +
+                    rs.getString("name") + " " + rs.getInt("age"));
+            }
+            if (rs.previous()) {
+                System.out.println("\nPrevious Record:");
+                System.out.println(rs.getInt("id") + " " +
+                    rs.getString("name") + " " + rs.getInt("age"));
+            }
+            conn.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT (depends on data in table):
+Second Record:
+7 Sabeen 22
+
+Last Record:
+52 Sabeen 22
+
+Previous Record:
+51 Sabin 21
+*/
+
+
+================================================================================
+UNIT 4 - EXPERIMENT 1
+TCP Socket Communication using ServerSocket and Socket
+Files: server.java  AND  client.java
+HOW TO RUN:
+  Terminal 1: javac server.java && java server
+  Terminal 2: javac client.java && java client
+================================================================================
+
+// ---- server.java ----
+import java.net.*;
+import java.io.*;
+import java.util.Scanner;
+
+public class server {
+    public static void main(String[] args) {
+        // C I C S  (Create, Input, Connect, Send)
+        try {
+            ServerSocket ss = new ServerSocket(12345);
+            Socket so       = ss.accept();
+            Scanner scanner = new Scanner(so.getInputStream());
+            PrintWriter pw  = new PrintWriter(so.getOutputStream(), true);
+
+            String st = scanner.nextLine();
+            System.out.println("Message received from client : " + st);
+            pw.println("Thank you client");
+
+            scanner.close();
+            pw.close();
+            so.close();
+            ss.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+
+// ---- client.java ----
+import java.net.*;
+import java.io.*;
+import java.util.Scanner;
+
+public class client {
+    public static void main(String[] args) {
+        try {
+            Socket socket   = new Socket("localhost", 12345);
+            Scanner scanner = new Scanner(socket.getInputStream());
+            PrintWriter pw  = new PrintWriter(socket.getOutputStream(), true);
+
+            pw.println("Hi Server");
+            String st = scanner.nextLine();
+            System.out.println("Message received from server : " + st);
+
+            scanner.close();
+            pw.close();
+            socket.close();
+        } catch (Exception e) {
+            System.out.println(e);
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+  Server terminal: Message received from client : Hi Server
+  Client terminal: Message received from server : Thank you client
+*/
+
+
+================================================================================
+UNIT 4 - EXPERIMENT 2
+UDP Communication using DatagramSocket and DatagramPacket
+Files: dsServer.java  AND  dsClient.java
+HOW TO RUN:
+  Terminal 1: javac dsServer.java && java dsServer
+  Terminal 2: javac dsClient.java && java dsClient
+================================================================================
+
+// ---- dsServer.java ----
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+
+public class dsServer {
+    public static void main(String[] args) {
+        try {
+            DatagramSocket serverSocket = new DatagramSocket(9876);
+            byte[] receiveBuffer = new byte[1024];
+            System.out.println("UDP Server is running. Waiting for message...");
+
+            DatagramPacket receivePacket = new DatagramPacket(
+                receiveBuffer, receiveBuffer.length);
+            serverSocket.receive(receivePacket);
+
+            String message = new String(
+                receivePacket.getData(), 0, receivePacket.getLength());
+            System.out.println("Message received from client: " + message);
+
+            serverSocket.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+
+// ---- dsClient.java ----
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
+
+public class dsClient {
+    public static void main(String[] args) {
+        try {
+            DatagramSocket clientSocket = new DatagramSocket();
+            InetAddress serverAddress   = InetAddress.getByName("localhost");
+            int serverPort = 9876;
+            String message = "Hello, UDP Server!";
+            byte[] sendBuffer = message.getBytes();
+
+            DatagramPacket sendPacket = new DatagramPacket(
+                sendBuffer, sendBuffer.length, serverAddress, serverPort);
+            clientSocket.send(sendPacket);
+
+            System.out.println("Message sent to server: " + message);
+            clientSocket.close();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT:
+  Server terminal: UDP Server is running. Waiting for message...
+                   Message received from client: Hello, UDP Server!
+  Client terminal: Message sent to server: Hello, UDP Server!
+*/
+
+
+================================================================================
+UNIT 4 - EXPERIMENT 3
+Sending Email using Jakarta Mail API (SMTP / Gmail)
+File: sendEmail.java
+REQUIREMENT: javax.mail jar (or Jakarta Mail jar) on classpath.
+  Download: https://mvnrepository.com/artifact/com.sun.mail/javax.mail
+COMPILE:  javac -cp .;javax.mail.jar sendEmail.java
+RUN:      java  -cp .;javax.mail.jar sendEmail
+  (Use : instead of ; on Linux/Mac)
+NOTE: Replace senderEmail, senderPassword, receiverEmail before running.
+      Use a Gmail App Password (not your regular password).
+================================================================================
+
+import java.util.Properties;
+import javax.mail.*;
+import javax.mail.internet.*;
+
+public class sendEmail {
+    public static void main(String[] args) {
+        // TODO: Replace with your credentials
+        String senderEmail    = "your_email@gmail.com";
+        String senderPassword = "your_app_password";   // Gmail App Password
+        String receiverEmail  = "receiver_email@gmail.com";
+
+        Properties properties = new Properties();
+        properties.put("mail.smtp.auth",            "true");
+        properties.put("mail.smtp.starttls.enable", "true");
+        properties.put("mail.smtp.host",            "smtp.gmail.com");
+        properties.put("mail.smtp.port",            "587");
+
+        Session emailSession = Session.getInstance(properties, new Authenticator() {
+            protected PasswordAuthentication getPasswordAuthentication() {
+                return new PasswordAuthentication(senderEmail, senderPassword);
+            }
+        });
+
+        try {
+            Message message = new MimeMessage(emailSession);
+            message.setFrom(new InternetAddress(senderEmail));
+            message.setRecipients(Message.RecipientType.TO,
+                InternetAddress.parse(receiverEmail));
+            message.setSubject("Test Email from Java");
+            message.setText("Hello! This email was sent using Jakarta Mail API.");
+            Transport.send(message);
+            System.out.println("Email sent successfully!");
+        } catch (MessagingException e) {
+            e.printStackTrace();
+        }
+    }
+}
+
+/*
+EXPECTED OUTPUT (on success):
+Email sent successfully!
+And an email arrives in the receiver's inbox.
+*/
+
+
+================================================================================
+END OF FILE - 24 Experiments Total
+================================================================================
